@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ibrahim Abdelmotteleb, AI Engineer</title>
+<meta name="description" content="AI Engineer in Cairo. I build assistants that answer from a company's own documents, and I work on Arabic language AI.">
+<meta property="og:title" content="Ibrahim Abdelmotteleb, AI Engineer">
+<meta property="og:description" content="Assistants that answer from company documents, and Arabic language AI.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Cpath fill='%232d3142' d='M0 0h4v4H0z'/%3E%3Cpath fill='%23ffca3a' d='M0 0h1v2h2v1h1v1H2V3H0z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;700&display=swap">
+<style>
+:root {
+  --page: #f2f7f8;
+  --ink: #2d3142;
+  --soft: #565c73;
+  --line: #d5e2e5;
+  --wall: #2d3142;
+  --explored: #b4dee0;
+  --path: #ffca3a;
+  --start: #6a4c93;
+  --goal: #e63946;
+  --link: #5c3f86;
+  --on-path: #2d3142;
+  --gutter: 10vw;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1d2133;
+    --ink: #eef3f5;
+    --soft: #b0b8cc;
+    --line: #30364f;
+    --wall: #6b7394;
+    --explored: #28505c;
+    --start: #b89be0;
+    --goal: #ff6470;
+    --link: #ffca3a;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 1rem/1.7 Alexandria, "Segoe UI", Tahoma, sans-serif;
+}
+a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 3px; }
+:focus-visible { outline: 3px solid var(--goal); outline-offset: 3px; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+
+/* Hero */
+.hero { position: relative; overflow: hidden; }
+.hero canvas { position: absolute; inset: 0; display: block; cursor: crosshair; }
+.intro {
+  position: relative;
+  width: fit-content;
+  max-width: min(41rem, 62vw);
+  margin: 0 0 0 var(--gutter);
+  padding: 8.5rem 0 11rem;
+  pointer-events: none;
+}
+.intro-text { width: fit-content; }
+.intro a { pointer-events: auto; }
+h1 { font-size: clamp(2.5rem, 5.4vw, 4.75rem); font-weight: 700; line-height: 1.08; letter-spacing: -.035em; }
+.lead { margin-top: 1.5rem; font-size: 1.2rem; font-weight: 300; line-height: 1.6; max-width: 34rem; }
+.links { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin-top: 1.5rem; font-weight: 500; }
+
+.solver {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem;
+  padding: .9rem var(--gutter);
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  font-size: .9rem; color: var(--soft);
+}
+.solver output { flex: 1 1 22rem; }
+.solver label { display: flex; align-items: center; gap: .6rem; }
+.solver select, .solver button {
+  font: inherit; font-weight: 500; min-height: 2.75rem; padding: 0 .9rem;
+  color: var(--ink); background: var(--page); border: 1px solid var(--soft); border-radius: 0; cursor: pointer;
+}
+.solver button { background: var(--path); border-color: var(--path); color: var(--on-path); }
+
+/* Content */
+main { padding: 0 var(--gutter); }
+section { padding: 6.5rem 0 0; }
+h2 { font-size: 2rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+h3 { font-size: 1.3rem; font-weight: 500; line-height: 1.35; }
+.feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem 4.5rem; margin-top: 2.5rem; }
+.feature h3 { font-size: 1.75rem; font-weight: 700; letter-spacing: -.015em; }
+.feature p { margin-top: 1rem; max-width: 34rem; }
+.tools { color: var(--soft); font-size: .9rem; }
+.tickets li { display: grid; grid-template-columns: 1fr 1fr; }
+.tickets li + li { margin-top: .75rem; }
+.ticket, .decision { padding: 1.1rem 1.25rem; }
+.ticket { background: var(--explored); }
+.decision { background: var(--path); color: var(--on-path); }
+.ticket strong, .decision strong { display: block; font-weight: 500; }
+.ticket span, .decision span { font-size: .9rem; line-height: 1.55; display: block; margin-top: .25rem; }
+.caption { margin-top: .9rem; font-size: .85rem; color: var(--soft); }
+
+.rows { margin-top: 4.5rem; }
+.rows li, .history li {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: .35rem 4.5rem;
+  padding: 1.75rem 0; border-top: 1px solid var(--line);
+}
+.rows p, .history p { max-width: 38rem; }
+.rows .tools { margin-top: .4rem; }
+.history { margin-top: 2.5rem; }
+.history .when { color: var(--soft); font-size: .9rem; }
+
+footer { margin-top: 7rem; padding: 4rem var(--gutter) 4.5rem; background: var(--path); color: var(--on-path); }
+footer h2 { max-width: 34rem; }
+footer .links { font-size: 1.1rem; }
+footer a { color: inherit; }
+footer :focus-visible { outline-color: var(--on-path); }
+
+@media (max-width: 760px) {
+  :root { --gutter: 1.5rem; }
+  .intro { max-width: none; margin: 0; padding: 3.5rem var(--gutter) 21rem; }
+  .lead { font-size: 1.08rem; }
+  section { padding-top: 4.5rem; }
+  .feature, .rows li, .history li { grid-template-columns: minmax(0, 1fr); }
+  .links a, .rows h3 a { padding: .35rem 0; }
+}
+@media (max-width: 480px) {
+  .tickets li { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hero" id="hero">
+    <canvas id="grid" aria-hidden="true"></canvas>
+    <div class="intro">
+      <div class="intro-text" id="intro">
+        <h1>Ibrahim<br>Abdelmotteleb</h1>
+        <p class="lead">AI Engineer in Cairo. I build assistants that answer from a company's own documents, and I work on Arabic language AI.</p>
+        <nav class="links" aria-label="Contact and profiles">
+          <a href="https://github.com/ibrahim-abd-elmotteleb">GitHub</a>
+          <a href="https://www.linkedin.com/in/ibrahim-abdelmotteleb-158826277">LinkedIn</a>
+          <a href="mailto:Ibrahimmoteleb@gmail.com">Email</a>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <div class="solver">
+    <output id="status">A search algorithm is looking for a path through this maze.</output>
+    <label>Algorithm
+      <select id="algorithm">
+        <option value="astar">A*</option>
+        <option value="bfs">Breadth-first</option>
+        <option value="greedy">Greedy</option>
+        <option value="dfs">Depth-first</option>
+      </select>
+    </label>
+    <button type="button" id="new">New maze</button>
+  </div>
+</header>
+
+<main>
+  <section aria-labelledby="projects">
+    <h2 id="projects">Projects</h2>
+
+    <article class="feature">
+      <div>
+        <h3><a href="https://github.com/ibrahim-abd-elmotteleb/servicenow-ticket-triage">ServiceNow ticket triage</a></h3>
+        <p>Reads each new support ticket and checks it against a small knowledge base. Then it replies, asks for details or passes the ticket to a person, and writes the decision back to ServiceNow.</p>
+        <p class="tools">FastAPI, Gemini, ServiceNow</p>
+      </div>
+      <div>
+        <ul class="tickets">
+          <li>
+            <div class="ticket"><strong>Printer not printing after office move</strong><span>It was working yesterday. I tried turning it off and on.</span></div>
+            <div class="decision"><strong>Reply</strong><span>Restart the printer and unplug the cable for 30 seconds.</span></div>
+          </li>
+          <li>
+            <div class="ticket"><strong>Cannot send email</strong><span>It just doesn't work.</span></div>
+            <div class="decision"><strong>Ask</strong><span>Have you checked your SMTP settings or if port 587 is open?</span></div>
+          </li>
+          <li>
+            <div class="ticket"><strong>Request: annual leave approval</strong><span>I would like to take next week off.</span></div>
+            <div class="decision"><strong>Escalate</strong><span>Outside the scope of IT support. Needs HR or a manager.</span></div>
+          </li>
+        </ul>
+        <p class="caption">Example tickets and the decisions it made. The last one is shortened.</p>
+      </div>
+    </article>
+
+    <ul class="rows">
+      <li>
+        <h3><a href="https://github.com/ibrahim-abd-elmotteleb/helpdesk-assistant">Helpdesk assistant</a></h3>
+        <div>
+          <p>In progress. It will answer employee problems from company documents, and open a ticket when it cannot. The documents and ticket connector are built; search and answers come next.</p>
+          <p class="tools">Python, Docker</p>
+        </div>
+      </li>
+      <li>
+        <h3><a href="https://github.com/ibrahim-abd-elmotteleb/arabic-review-sentiment">Arabic review sentiment</a></h3>
+        <div>
+          <p>Tells whether an Arabic company review is positive or negative, with 85% test accuracy. Built by a team of four for the Digital Egypt Pioneers Initiative.</p>
+          <p class="tools">MARBERT, scikit-learn, Flask, Streamlit</p>
+        </div>
+      </li>
+      <li>
+        <h3><a href="https://github.com/ibrahim-abd-elmotteleb/gesture-control-media-system">Gesture media control</a></h3>
+        <div>
+          <p>Controls music and slides with hand gestures through a webcam, unlocked by face recognition.</p>
+          <p class="tools">MediaPipe, DeepFace, Gradio</p>
+        </div>
+      </li>
+      <li>
+        <h3><a href="https://github.com/ibrahim-abd-elmotteleb/maze-search">Maze search</a></h3>
+        <div>
+          <p>Compares five search algorithms on the same maze. The grid at the top of this page is a small version of it.</p>
+          <p class="tools">Python, Tkinter</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="experience">
+    <h2 id="experience">Experience and research</h2>
+    <ul class="history">
+      <li>
+        <div><h3>AI Engineering Intern</h3><p class="when">Barq Systems x Sprints, Sep to Oct 2026</p></div>
+        <p>Worked in a team on a support assistant for ServiceNow. My part was the retrieval pipeline, which finds the right articles for each ticket.</p>
+      </li>
+      <li>
+        <div><h3>Coding Instructor</h3><p class="when">iSchool Academy, May to Sep 2026</p></div>
+        <p>Taught weekly in-person classes on AI, machine learning and cybersecurity, with exercises I designed.</p>
+      </li>
+      <li>
+        <div><h3>Research paper</h3><p class="when">NILES 2026 proceedings</p></div>
+        <p>Co-author of a paper on turning Arabic questions into database queries.</p>
+      </li>
+      <li>
+        <div><h3>Data Engineering Intern</h3><p class="when">Allied Teams, May to Sep 2025</p></div>
+        <p>Worked on an Arabic-to-SQL benchmark of more than 9,100 query pairs.</p>
+      </li>
+      <li>
+        <div><h3>B.Sc. Computer Science and Information Technology</h3><p class="when">2022 to 2026</p></div>
+        <p>Egypt-Japan University of Science and Technology.</p>
+      </li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <h2>Have a role or a project in mind? Send me an email.</h2>
+  <div class="links">
+    <a href="mailto:Ibrahimmoteleb@gmail.com">Ibrahimmoteleb@gmail.com</a>
+    <a href="https://www.linkedin.com/in/ibrahim-abdelmotteleb-158826277">LinkedIn</a>
+    <a href="https://github.com/ibrahim-abd-elmotteleb">GitHub</a>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const hero = document.getElementById('hero');
+  const intro = document.getElementById('intro');
+  const canvas = document.getElementById('grid');
+  const status = document.getElementById('status');
+  const picker = document.getElementById('algorithm');
+  const ctx = canvas.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+  const FREE = 0, WALL = 1, TEXT = 2;
+  const names = { astar: 'A*', bfs: 'Breadth-first', greedy: 'Greedy', dfs: 'Depth-first' };
+  let cols, rows, size, cells, start, goal, result, frame, shown = 0, width = 0;
+
+  // One loop for every algorithm. They differ only in which cell they take next.
+  function search(kind) {
+    const gx = goal % cols, gy = Math.floor(goal / cols);
+    const h = i => Math.abs(i % cols - gx) + Math.abs(Math.floor(i / cols) - gy);
+    const parent = new Map([[start, null]]), cost = new Map([[start, 0]]);
+    const open = [start], closed = new Set(), explored = [];
+    while (open.length) {
+      let at = kind === 'dfs' ? open.length - 1 : 0;
+      if (kind === 'astar' || kind === 'greedy') {
+        const score = i => (kind === 'astar' ? cost.get(i) : 0) + h(i);
+        for (let k = 1; k < open.length; k++) {
+          const d = score(open[k]) - score(open[at]);
+          if (d < 0 || (d === 0 && h(open[k]) < h(open[at]))) at = k;
+        }
+      }
+      const cell = open.splice(at, 1)[0];
+      if (closed.has(cell)) continue;
+      closed.add(cell); explored.push(cell);
+      if (cell === goal) break;
+      const x = cell % cols;
+      const next = [];
+      if (cell >= cols) next.push(cell - cols);
+      if (x < cols - 1) next.push(cell + 1);
+      if (cell < cols * (rows - 1)) next.push(cell + cols);
+      if (x > 0) next.push(cell - 1);
+      for (const n of next) {
+        if (cells[n] !== FREE || closed.has(n)) continue;
+        const g = cost.get(cell) + 1;
+        if (kind === 'dfs' || !cost.has(n) || g < cost.get(n)) { cost.set(n, g); parent.set(n, cell); open.push(n); }
+      }
+    }
+    const path = [];
+    if (closed.has(goal)) for (let c = goal; c !== null; c = parent.get(c)) path.unshift(c);
+    return { explored, path };
+  }
+
+  function layout() {
+    width = hero.clientWidth;
+    const height = hero.clientHeight, ratio = devicePixelRatio || 1;
+    cols = Math.max(12, Math.round(width / (width < 760 ? 26 : 36)));
+    size = width / cols;
+    rows = Math.ceil(height / size);
+    canvas.width = width * ratio; canvas.height = height * ratio;
+    canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+    // Keep the grid clear of the text, so the search has to go around it.
+    const box = hero.getBoundingClientRect(), text = intro.getBoundingClientRect(), pad = 14;
+    const narrow = width < 760;
+    const left = narrow ? 0 : Math.floor((text.left - box.left - pad) / size);
+    const right = narrow ? cols - 1 : Math.floor((text.right - box.left + pad) / size);
+    const top = narrow ? 0 : Math.floor((text.top - box.top - pad) / size);
+    const bottom = Math.floor((text.bottom - box.top + pad) / size);
+    cells = new Uint8Array(cols * rows);
+    for (let y = top; y <= bottom; y++) for (let x = left; x <= right; x++) cells[y * cols + x] = TEXT;
+    start = narrow ? (bottom + 2) * cols + 1 : (bottom - 1) * cols + Math.max(0, left - 2);
+    goal = narrow ? (rows - 3) * cols + cols - 2 : (top + 1) * cols + cols - 3;
+    build();
+  }
+
+  function build() {
+    const base = cells.map(c => c === TEXT ? TEXT : FREE);
+    for (let attempt = 0; attempt < 60; attempt++) {
+      cells = base.slice();
+      const pieces = cols * rows * 0.11;
+      for (let i = 0; i < pieces; i++) {
+        const across = Math.random() < .5, length = 2 + Math.floor(Math.random() * 3);
+        const x = Math.floor(Math.random() * cols), y = Math.floor(Math.random() * rows);
+        for (let k = 0; k < length; k++) {
+          const cx = x + (across ? k : 0), cy = y + (across ? 0 : k), c = cy * cols + cx;
+          if (cx < cols && cy < rows && cells[c] === FREE && c !== start && c !== goal) cells[c] = WALL;
+        }
+      }
+      if (search('bfs').path.length) break;
+      cells = base.slice();
+    }
+    run(true);
+  }
+
+  function run(animate) {
+    cancelAnimationFrame(frame);
+    result = search(picker.value);
+    const total = result.explored.length + result.path.length;
+    if (!animate || still.matches) { shown = total; draw(); report(); return; }
+    shown = 0;
+    const began = performance.now(), time = 2200;
+    const tick = now => {
+      shown = Math.min(total, Math.ceil(total * (now - began) / time));
+      draw();
+      if (shown < total) frame = requestAnimationFrame(tick); else report();
+    };
+    frame = requestAnimationFrame(tick);
+  }
+
+  function report() {
+    const n = result.explored.length, name = names[picker.value];
+    const press = matchMedia('(hover: hover)').matches ? 'Click' : 'Tap';
+    const way = width < 760 ? 'path' : 'way around my name';
+    status.textContent = result.path.length
+      ? `${name} checked ${n} squares and found a ${result.path.length - 1}-step ${way}. ${press} the grid to block it.`
+      : `${name} checked ${n} squares and there is no way through. ${press} a wall to remove it.`;
+  }
+
+  function draw() {
+    const css = getComputedStyle(document.documentElement);
+    const color = n => css.getPropertyValue('--' + n).trim();
+    const fill = (c, inset = 0) => {
+      const x = c % cols, y = Math.floor(c / cols);
+      const x0 = Math.round(x * size), y0 = Math.round(y * size);
+      ctx.fillRect(x0 + inset, y0 + inset, Math.round((x + 1) * size) - x0 - inset * 2, Math.round((y + 1) * size) - y0 - inset * 2);
+    };
+    ctx.clearRect(0, 0, width, hero.clientHeight);
+    ctx.fillStyle = color('explored');
+    result.explored.slice(0, shown).forEach(c => fill(c));
+    ctx.fillStyle = color('line');
+    for (let c = 0; c < cells.length; c++) if (cells[c] !== TEXT) {
+      const x = Math.round(c % cols * size), y = Math.round(Math.floor(c / cols) * size);
+      ctx.fillRect(x, y, Math.ceil(size), 1); ctx.fillRect(x, y, 1, Math.ceil(size));
+    }
+    ctx.fillStyle = color('path');
+    result.path.slice(0, Math.max(0, shown - result.explored.length)).forEach(c => fill(c));
+    ctx.fillStyle = color('wall');
+    cells.forEach((v, c) => { if (v === WALL) fill(c); });
+    ctx.fillStyle = color('goal'); fill(goal);
+    ctx.fillStyle = color('start'); ctx.beginPath();
+    ctx.arc((start % cols + .5) * size, (Math.floor(start / cols) + .5) * size, size * .4, 0, 7); ctx.fill();
+  }
+
+  // Mouse: click or drag. Touch: tap only, so the page still scrolls.
+  let brush = null;
+  const cellAt = e => {
+    const box = canvas.getBoundingClientRect();
+    const x = Math.floor((e.clientX - box.left) / size), y = Math.floor((e.clientY - box.top) / size);
+    return x < 0 || y < 0 || x >= cols || y >= rows ? -1 : y * cols + x;
+  };
+  const paint = (c, value) => {
+    if (c < 0 || cells[c] === TEXT || c === start || c === goal || cells[c] === value) return;
+    cells[c] = value; run(false);
+  };
+  canvas.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button) return;
+    const c = cellAt(e); if (c < 0) return;
+    brush = cells[c] === WALL ? FREE : WALL; paint(c, brush);
+  });
+  canvas.addEventListener('pointermove', e => { if (brush !== null) paint(cellAt(e), brush); });
+  addEventListener('pointerup', () => { brush = null; });
+  canvas.addEventListener('click', e => {
+    if (e.pointerType === 'mouse') return;
+    const c = cellAt(e); if (c >= 0) paint(c, cells[c] === WALL ? FREE : WALL);
+  });
+
+  picker.addEventListener('change', () => run(true));
+  document.getElementById('new').addEventListener('click', build);
+  dark.addEventListener('change', draw);
+  let wait;
+  addEventListener('resize', () => {
+    if (hero.clientWidth === width) return;
+    clearTimeout(wait); wait = setTimeout(layout, 150);
+  });
+  document.fonts.ready.then(layout);
+})();
+</script>
+</body>
+</html>
